@@ -3,5 +3,6 @@
 
 namespace autons {
     void hardcoded_toggleonly();
-    void pid_test();
+    void pid_move_test();
+    void pid_turn_test();
 }

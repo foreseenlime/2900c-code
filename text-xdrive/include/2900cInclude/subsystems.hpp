@@ -39,8 +39,8 @@ namespace subsystems {
     class Lift {
 
         private:
-            pros::Motor claw_motor;
-            double claw_speed;
+            pros::adi::Pneumatics claw_piston;
+            bool claw_state;
             pros::Motor wrist_motor;
             double wrist_position;
 
@@ -56,7 +56,7 @@ namespace subsystems {
                 std::int8_t dr4b_port2,
                 std::uint8_t encoder_port_top,
                 std::uint8_t encoder_port_bottom,
-                std::int8_t claw_port,
+                std::uint8_t claw_piston_port,
                 std::int8_t wrist_port
             );
 
@@ -67,7 +67,7 @@ namespace subsystems {
              * @param claw_speed Speed that the claw motor moves (-200 - 200)
              * @param wrist_speed Position of claw motor ()
              */
-            void set_lift_state(double lift_speed, double claw_speed, double wrist_position);
+            void set_lift_state(double lift_speed, bool claw_state, double wrist_position);
             void lift_functions();
 
     };

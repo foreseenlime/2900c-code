@@ -43,7 +43,7 @@ subsystems::Lift lift(
 	LIFTRIGHT,
 	LIFTENCODERTOP,
 	LIFTENCODERBOTTOM,
-	CLAW_MOTOR,
+	CLAW_PISTON,
 	WRIST_MOTOR
 );
 
@@ -96,9 +96,9 @@ void competition_initialize() {}
  */
 void autonomous() {
 	toggle.set_value(false);
-	pros::delay(200); // delay so toggles will fully deploy
+	pros::delay(500); // delay so toggles will fully deploy
 
-	autons::hardcoded_toggleonly();
+	autons::pid_turn_test();
 }
 
 /**

@@ -139,29 +139,28 @@ namespace subsystems {
         Lift::Lift(
             std::int8_t dr4b_port1, std::int8_t dr4b_port2,
             std::uint8_t encoder_port_top, std::uint8_t encoder_port_bottom,
-            std::int8_t claw_port, std::int8_t wrist_port):
+            std::uint8_t claw_piston_port, std::int8_t wrist_port):
 
         dr4b_motor1(pros::Motor(dr4b_port1, pros::MotorGearset::red)),
         dr4b_motor2(pros::Motor(dr4b_port2, pros::MotorGearset::red)),
         dr4b_encoder(pros::adi::Encoder(encoder_port_top, encoder_port_bottom)),
 
-        claw_motor(pros::Motor(claw_port)),
+        claw_piston(pros::adi::Pneumatics(claw_piston_port, true)),
         wrist_motor(pros::Motor(wrist_port))
         {
             dr4b_motor1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             dr4b_motor2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-            claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             wrist_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
             dr4b_encoder.reset();
             wrist_motor.tare_position();
         }
 
-        void Lift::set_lift_state(double lift_speed, double claw_speed, double wrist_position) {
+        void Lift::set_lift_state(double lift_speed, bool claw_state, double wrist_position) {
             dr4b_motor1.move_velocity(floor(lift_speed));
             // double motor2_speed = std::clamp<double>((lift_speed - 10), 0, 127);
             dr4b_motor2.move_velocity(floor(lift_speed));
-            claw_motor.move_velocity(floor(claw_speed));
+            claw_piston.set_value(claw_state);
             wrist_motor.move_velocity(floor(wrist_position));
 
             // if either voltage is 0 brake them
@@ -169,7 +168,6 @@ namespace subsystems {
                 dr4b_motor1.brake();
                 dr4b_motor2.brake();
             }
-            if(claw_speed == 0) {claw_motor.brake();}
             if(wrist_position == 0) {wrist_motor.brake();}
 
             // if( // if wrist motor is within the accepted range, brake
@@ -192,12 +190,10 @@ namespace subsystems {
 
             // ---------claw functions------------------------------------------------------
             // close claw
-            if(Controller.get_digital(CLAWCLOSE)) {claw_speed = -180;}
+            if(Controller.get_digital(CLAWCLOSE)) {claw_state = false;}
 
             // open claw
-            else if(Controller.get_digital(CLAWOPEN)) {claw_speed = 180;}
-
-            else {claw_speed = 0;}
+            else if(Controller.get_digital(CLAWOPEN)) {claw_state = true;}
 
             // toggle claw downwards for intaking
             if(Controller.get_digital(CLAWDOWN)) {wrist_position = -150;}
@@ -207,7 +203,7 @@ namespace subsystems {
 
             else {wrist_position = 0;}
 
-            set_lift_state(dr4b_speed, claw_speed, wrist_position); 
+            set_lift_state(dr4b_speed, claw_state, wrist_position); 
             
             // print all temps to brain screen
             // console.printf("Lift:\n");

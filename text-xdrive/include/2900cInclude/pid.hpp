@@ -15,9 +15,9 @@ class PID {
 
     public:
         PID(
-            double kP, double kI, double kD,
-            double kP_turn, double kD_turn,
-            double max_integral
+            double _kP, double _kI, double _kD,
+            double _kP_turn, double _kD_turn,
+            double _max_integral
         );
         void move_to_pose(Pose pose, double timeout);
 };

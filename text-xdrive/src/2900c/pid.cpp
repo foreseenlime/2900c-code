@@ -1,13 +1,13 @@
 #include "main.h"
 
 PID::PID(
-    double kP, double kI, double kD,
-    double kP_turn, double kD_turn,
-    double max_integral
+    double _kP, double _kI, double _kD,
+    double _kP_turn, double _kD_turn,
+    double _max_integral
 ):
-kP(kP), kI(kI), kD(kD),
-kP_turn(kP_turn), kD_turn(kD_turn),
-max_integral(max_integral)
+kP(_kP), kI(_kI), kD(_kD),
+kP_turn(_kP_turn), kD_turn(_kD_turn),
+max_integral(_max_integral)
 {
     // movement pid vars
     integral_x = 0.0; integral_y = 0.0;
@@ -22,7 +22,6 @@ max_integral(max_integral)
 }
 
 void PID::move_to_pose(Pose pose, double timeout) {
-    double start_angle = Odom::global_point.heading;
     double time_finished = pros::millis() + timeout;
 
     while(time_finished > pros::millis()) {

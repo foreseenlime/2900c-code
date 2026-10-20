@@ -20,12 +20,20 @@ namespace autons {
 //     }
 
     void hardcoded_toggleonly() {
+        drivetrain.set_drive_state(Motor_Inputs{100, -100, -100, 100});
+        pros::delay(250);
+        drivetrain.set_drive_state(Motor_Inputs{0, 0, 0, 0});
+        pros::delay(100);
         drivetrain.set_drive_state(Motor_Inputs{-100, 100, 100, -100});
         pros::delay(500);
         drivetrain.set_drive_state(Motor_Inputs{0, 0, 0, 0});
     }
 
-    void pid_test() {
-        pid.move_to_pose(Pose{10, 0, 0}, 5000);
+    void pid_move_test() {
+        pid.move_to_pose(Pose{0, 10, 0}, 1500);
+    }
+
+    void pid_turn_test() {
+        pid.move_to_pose(Pose{0, 0, (0.5 * M_PI)}, 500000000);
     }
 }

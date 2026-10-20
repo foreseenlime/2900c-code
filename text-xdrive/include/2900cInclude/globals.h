@@ -21,6 +21,7 @@
 
     // toggle port
         #define TOGGLE 'A'
+        #define CLAW_PISTON 'B'
 
 // odom:
 
@@ -43,13 +44,13 @@
 
     // pid
         // movement
-            #define KP 0.0
+            #define KP 80
             #define KI 0.0
-            #define KD 0.0
+            #define KD 950
             #define MAX_INTEGRAL 0.0
 
         // turning
-            #define KP_TURN 0.0
+            #define KP_TURN 120
             #define KD_TURN 0.0        
 
 // controls:
@@ -70,8 +71,8 @@
         #define LIFTUP DIGITAL_R2
 
     // claw
-        #define CLAWCLOSE DIGITAL_L1
-        #define CLAWOPEN DIGITAL_L2
+        #define CLAWCLOSE DIGITAL_L2
+        #define CLAWOPEN DIGITAL_L1
 
         #define CLAWDOWN DIGITAL_DOWN
         #define CLAWUP DIGITAL_RIGHT
