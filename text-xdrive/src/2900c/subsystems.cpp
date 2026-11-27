@@ -30,21 +30,26 @@ namespace subsystems {
 
         // set drive state
         void Drivetrain::set_drive_state(Motor_Inputs motor_inputs) {
-            left_front.move(floor(motor_inputs.left_front));
-            left_back.move(floor(motor_inputs.left_back));
-            right_front.move(floor(motor_inputs.right_front));
-            right_back.move(floor(motor_inputs.right_back));
+            if(!(
+                motor_inputs.left_front > 127 || motor_inputs.left_back > 127 ||
+                motor_inputs.right_front > 127 || motor_inputs.right_back > 127
+            )) {
+                left_front.move(floor(motor_inputs.left_front));
+                left_back.move(floor(motor_inputs.left_back));
+                right_front.move(floor(motor_inputs.right_front));
+                right_back.move(floor(motor_inputs.right_back));
 
-            // if joysticks aren't being pressed, brake motors
-            // this part is required to use our koth brake hold mode
-            if(
-                motor_inputs.left_front == 0 && motor_inputs.left_back == 0 &&
-                motor_inputs.right_front == 0 && motor_inputs.right_back == 0
-            ){
-                left_front.brake();
-                left_back.brake();
-                right_front.brake();
-                right_back.brake();
+                // if joysticks aren't being pressed, brake motors
+                // this part is required to use our koth brake hold mode
+                if(
+                    motor_inputs.left_front == 0 && motor_inputs.left_back == 0 &&
+                    motor_inputs.right_front == 0 && motor_inputs.right_back == 0
+                ){
+                    left_front.brake();
+                    left_back.brake();
+                    right_front.brake();
+                    right_back.brake();
+                }
             }
         }
 
@@ -58,9 +63,17 @@ namespace subsystems {
 
         void Drivetrain::drive_functions() {
 
+            // // robot oriented joystick inputs (incase swtiching needed)
+            // double strafe = linear_to_squared(Controller.get_analog(FORWARD), 127);
+            // double turn = linear_to_squared(Controller.get_analog(TURN), 127);
+            // double forward = linear_to_squared(Controller.get_analog(STRAFE), 127);
+
+            // field oriented joystick inputs (incase switching needed)
             double forward = linear_to_squared(Controller.get_analog(FORWARD), 127);
             double turn = linear_to_squared(Controller.get_analog(TURN), 127);
             double strafe = linear_to_squared(Controller.get_analog(STRAFE), 127);
+
+            // field oriented code ------------------------------------------------------------------------------------------------
 
             // gets the distance that the joystick is being moved
             double magnitude = sqrt(pow(forward, 2) + pow(strafe, 2));
@@ -121,6 +134,8 @@ namespace subsystems {
             // reset imu if needed
             if(Controller.get_digital(TAREHEAD)) {imu.tare_heading();}
 
+            if(Controller.get_digital(IMURESET)) {imu.reset();}
+
             // print all motor temps to brain console
             // console.printf("Drivetrain:\n");
             // console.printf(
@@ -151,6 +166,8 @@ namespace subsystems {
             dr4b_motor1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             dr4b_motor2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             wrist_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+            claw_piston.set_value(false);
 
             dr4b_encoder.reset();
             wrist_motor.tare_position();

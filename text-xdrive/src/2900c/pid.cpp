@@ -89,3 +89,12 @@ void PID::move_to_pose(Pose pose, double timeout) {
     // reset drivetrain state after movement is finished
     drivetrain.set_drive_state(Motor_Inputs{0, 0, 0, 0});
 }
+
+void PID::reset() {
+    derivative_x = 0; derivative_y = 0;
+    prev_error_x = 0; prev_error_y = 0;
+
+    derivative_turn = 0; prev_error_turn = 0;
+
+    error = 0; turn_error = 0;
+}

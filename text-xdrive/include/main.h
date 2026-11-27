@@ -50,8 +50,9 @@
 #include "2900cInclude/pid.hpp"
 #include "2900cInclude/odom.hpp"
 
-// drivetrain needs to be here for pid
+// subsystems needs to be here for pid and auton
 extern subsystems::Drivetrain drivetrain;
+extern subsystems::Lift lift;
 // pid declaration for auton file
 extern PID pid;
 

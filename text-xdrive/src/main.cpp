@@ -59,6 +59,8 @@ pros::adi::Pneumatics toggle(TOGGLE, true);
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
+	drivetrain.imu.reset();
+	pros::delay(2000);
 	lift.set_lift_state(0, 0, 0);
 	toggle.set_value(true);
 	// odom task needs starting here so its ready for autons
@@ -98,7 +100,7 @@ void autonomous() {
 	toggle.set_value(false);
 	pros::delay(500); // delay so toggles will fully deploy
 
-	autons::pid_turn_test();
+	autons::right_toggle_preload();
 }
 
 /**

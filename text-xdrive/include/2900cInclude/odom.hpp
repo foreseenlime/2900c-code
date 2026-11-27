@@ -29,4 +29,5 @@ namespace Odom {
     void update_sensors();
     void update_position();
     void run_odometry();
+    void reset();
 }

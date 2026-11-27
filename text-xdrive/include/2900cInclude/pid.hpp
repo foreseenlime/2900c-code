@@ -20,4 +20,5 @@ class PID {
             double _max_integral
         );
         void move_to_pose(Pose pose, double timeout);
+        void reset();
 };

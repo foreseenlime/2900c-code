@@ -39,8 +39,8 @@
         // #define WHEELBASE 18 // needs measuring
         #define BASEWIDTH 17.5
         #define BASELENGTH 17.5
-        #define BASE_CIRCUM 4
-        #define TRACKER_CIRCUM 2
+        #define BASE_DIAM 4
+        #define TRACKER_DIAM 2
 
     // pid
         // movement

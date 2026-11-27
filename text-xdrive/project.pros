@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "2900c Xdrive",
+    "project_name": "field oriented",
     "target": "v5",
     "templates": {
       "kernel": {
