@@ -29,19 +29,27 @@ namespace subsystems {
         }
 
         // set drive state
-        void Drivetrain::set_drive_state(float left_front_p, float left_back_p, float right_front_p, float right_back_p) {
-            left_front.move(left_front_p);
-            left_back.move(left_back_p);
-            right_front.move(right_front_p);
-            right_back.move(right_back_p);
+        void Drivetrain::set_drive_state(Motor_Inputs motor_inputs) {
+            if(!(
+                motor_inputs.left_front > 127 || motor_inputs.left_back > 127 ||
+                motor_inputs.right_front > 127 || motor_inputs.right_back > 127
+            )) {
+                left_front.move(floor(motor_inputs.left_front));
+                left_back.move(floor(motor_inputs.left_back));
+                right_front.move(floor(motor_inputs.right_front));
+                right_back.move(floor(motor_inputs.right_back));
 
-            // if joysticks aren't being pressed, brake motors
-            // this part is required to use our koth brake hold mode
-            if(left_front_p == 0 && left_back_p == 0 && right_front_p == 0 && right_back_p == 0){
-                left_front.brake();
-                left_back.brake();
-                right_front.brake();
-                right_back.brake();
+                // if joysticks aren't being pressed, brake motors
+                // this part is required to use our koth brake hold mode
+                if(
+                    motor_inputs.left_front == 0 && motor_inputs.left_back == 0 &&
+                    motor_inputs.right_front == 0 && motor_inputs.right_back == 0
+                ){
+                    left_front.brake();
+                    left_back.brake();
+                    right_front.brake();
+                    right_back.brake();
+                }
             }
         }
 
@@ -55,66 +63,66 @@ namespace subsystems {
 
         void Drivetrain::drive_functions() {
 
+            // // robot oriented joystick inputs (incase swtiching needed)
+            // double strafe = linear_to_squared(Controller.get_analog(FORWARD), 127);
+            // double turn = linear_to_squared(Controller.get_analog(TURN), 127);
+            // double forward = linear_to_squared(Controller.get_analog(STRAFE), 127);
+
+            // field oriented joystick inputs (incase switching needed)
             double forward = linear_to_squared(Controller.get_analog(FORWARD), 127);
             double turn = linear_to_squared(Controller.get_analog(TURN), 127);
             double strafe = linear_to_squared(Controller.get_analog(STRAFE), 127);
 
-            // START OF CODE THAT NEEDS UNDERSTANDING + NOTEBOOKING ------------------------------------------------------------------------
-
-            // same as projectile motion!!
-            // magnitude = velocity
-            // analog_theta = angle of velocity
-            // vertical velocity = forwards
-            // horizontal velocity = strafe
-
-            // first: convert forward + backward joystick values (vertical + horizontal velocities) to a single magnitude + direction (velocity at an angle)
+            // field oriented code ------------------------------------------------------------------------------------------------
 
             // gets the distance that the joystick is being moved
             double magnitude = sqrt(pow(forward, 2) + pow(strafe, 2));
             // gets the angle that the joystick is being pushed (in radians)
             double analog_theta = atan2(strafe, forward);
 
-            // get heading in radians
-            double heading = get_rad(imu.get_heading());
             // get new angle for forwards + strafe
             // still kinda need to figure out how this works, more of an intermediary step rn
-            double new_dir = analog_theta + heading;
+            double new_dir = analog_theta + Odom::global_point.heading;
 
             // convert magnitude (velocity) back to forward + backward (vertical + horizontal) components using the new theta value
-            forward = magnitude * sin(new_dir); // multiply by -1 cause for some reason the movement is backwards
+            forward = magnitude * sin(new_dir);
             strafe = magnitude * cos(new_dir);
 
             // then continue to conversion to motor values :)
 
             // END OF CODE THAT NEEDS UNDERSTANDING + NOTEBOOKING --------------------------------------------------------------------
 
-            double left_front_p = forward + strafe + turn;
-            double left_back_p = forward - strafe + turn;
-            double right_front_p = forward - strafe - turn;
-            double right_back_p = forward + strafe - turn;
+            Motor_Inputs motor_inputs = {
+                forward + strafe + turn, // left front
+                forward - strafe + turn, // left back
+                forward - strafe - turn, // right front
+                forward + strafe - turn // right back
+            };
 
-            // find highest of motor inputs
-            double max_val = std::abs(left_front_p);
-            if(std::abs(left_back_p) > max_val) {max_val = std::abs(left_back_p);}
-            else if(std::abs(right_front_p) > max_val) {max_val = std::abs(right_front_p);}
-            else if(std::abs(right_back_p) > max_val) {max_val = std::abs(right_back_p);}
+            // double left_front_p = forward + strafe + turn;
+            // double left_back_p = forward - strafe + turn;
+            // double right_front_p = forward - strafe - turn;
+            // double right_back_p = forward + strafe - turn;
 
-            // scale to the valid motor range
-            if (max_val > 127) {
-                double scale = 127 / max_val;
-                left_front_p *= scale;
-                left_back_p *= scale;
-                right_front_p *= scale;
-                right_back_p *= scale;
-            }
+            // // find highest of motor inputs
+            // double max_val = std::abs(left_front_p);
+            // if(std::abs(left_back_p) > max_val) {max_val = std::abs(left_back_p);}
+            // else if(std::abs(right_front_p) > max_val) {max_val = std::abs(right_front_p);}
+            // else if(std::abs(right_back_p) > max_val) {max_val = std::abs(right_back_p);}
+
+            // // scale to the valid motor range
+            // if (max_val > 127) {
+            //     double scale = 127 / max_val;
+            //     left_front_p *= scale;
+            //     left_back_p *= scale;
+            //     right_front_p *= scale;
+            //     right_back_p *= scale;
+            // }
+
+            motor_inputs = scale_to_motor(motor_inputs);
 
             // set the drivetrain power state
-            set_drive_state(
-                floor(left_front_p), 
-                floor(left_back_p), 
-                floor(right_front_p), 
-                floor(right_back_p)
-            );
+            set_drive_state(motor_inputs);
 
             // set brake mode to hold for koth, makes us harder to push
             if(Controller.get_digital(DRIVEHOLD)) {set_brake_mode(MOTOR_BRAKE_HOLD);}
@@ -126,13 +134,15 @@ namespace subsystems {
             // reset imu if needed
             if(Controller.get_digital(TAREHEAD)) {imu.tare_heading();}
 
+            if(Controller.get_digital(IMURESET)) {imu.reset();}
+
             // print all motor temps to brain console
-            console.printf("Drivetrain:\n");
-            console.printf(
-                "LF: %.0lf, LB: %.0lf, RF: %.0lf, RB: %.0lf \n", 
-                left_front.get_temperature(), left_back.get_temperature(), 
-                right_front.get_temperature(), right_back.get_temperature()
-            );
+            // console.printf("Drivetrain:\n");
+            // console.printf(
+            //     "LF: %.0lf, LB: %.0lf, RF: %.0lf, RB: %.0lf \n", 
+            //     left_front.get_temperature(), left_back.get_temperature(), 
+            //     right_front.get_temperature(), right_back.get_temperature()
+            // );
         }
 
     // --------------------------------------------------------------------------------
@@ -141,40 +151,53 @@ namespace subsystems {
     // dr4b class
 
         // constructor
-        Lift::Lift(std::int8_t dr4b_port1, std::int8_t dr4b_port2,
-        std::int8_t claw_port, char claw_piston_port):
+        Lift::Lift(
+            std::int8_t dr4b_port1, std::int8_t dr4b_port2,
+            std::uint8_t encoder_port_top, std::uint8_t encoder_port_bottom,
+            std::uint8_t claw_piston_port, std::int8_t wrist_port):
 
         dr4b_motor1(pros::Motor(dr4b_port1, pros::MotorGearset::red)),
         dr4b_motor2(pros::Motor(dr4b_port2, pros::MotorGearset::red)),
+        dr4b_encoder(pros::adi::Encoder(encoder_port_top, encoder_port_bottom)),
 
-        dr4b(pros::MotorGroup({dr4b_port1, dr4b_port2}, pros::MotorGearset::red)),
-
-        claw_motor(pros::Motor(claw_port)),
-        claw_piston(pros::adi::DigitalOut(claw_piston_port))
+        claw_piston(pros::adi::Pneumatics(claw_piston_port, true)),
+        wrist_motor(pros::Motor(wrist_port))
         {
             dr4b_motor1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             dr4b_motor2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-            claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+            wrist_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-            claw_piston.set_value(true);
+            claw_piston.set_value(false);
+
+            dr4b_encoder.reset();
+            wrist_motor.tare_position();
         }
 
-        void Lift::set_lift_state(double lift_speed, double claw_speed, bool down) {
-            dr4b.move_velocity(floor(lift_speed));
-            claw_motor.move_velocity(floor(claw_speed));
-            claw_piston.set_value(down);
+        void Lift::set_lift_state(double lift_speed, bool claw_state, double wrist_position) {
+            dr4b_motor1.move_velocity(floor(lift_speed));
+            // double motor2_speed = std::clamp<double>((lift_speed - 10), 0, 127);
+            dr4b_motor2.move_velocity(floor(lift_speed));
+            claw_piston.set_value(claw_state);
+            wrist_motor.move_velocity(floor(wrist_position));
 
             // if either voltage is 0 brake them
-            if(lift_speed == 0) {dr4b.brake();}
-            if(claw_speed == 0) {claw_motor.brake();}
+            if(lift_speed == 0) {
+                dr4b_motor1.brake();
+                dr4b_motor2.brake();
+            }
+            if(wrist_position == 0) {wrist_motor.brake();}
+
+            // if( // if wrist motor is within the accepted range, brake
+            //     (wrist_motor.get_position() < wrist_position + 3) && 
+            //     (wrist_motor.get_position() > wrist_position - 3))
+            //     {
+            //         wrist_motor.brake();
+            //     }
         }
 
         void Lift::lift_functions() {
             // move dr4b up
-            if(Controller.get_digital(LIFTDOWN)) {
-                dr4b_speed = -100;
-                down = false;
-            }
+            if(Controller.get_digital(LIFTDOWN)) {dr4b_speed = -100;}
 
             // move dr4b down
             else if(Controller.get_digital(LIFTUP)) {dr4b_speed = 100;}
@@ -184,26 +207,27 @@ namespace subsystems {
 
             // ---------claw functions------------------------------------------------------
             // close claw
-            if(Controller.get_digital(CLAWCLOSE)) {claw_speed = -180;}
+            if(Controller.get_digital(CLAWCLOSE)) {claw_state = false;}
 
             // open claw
-            else if(Controller.get_digital(CLAWOPEN)) {claw_speed = 180;}
+            else if(Controller.get_digital(CLAWOPEN)) {claw_state = true;}
 
-            else {claw_speed = 0;}
+            // toggle claw downwards for intaking
+            if(Controller.get_digital(CLAWDOWN)) {wrist_position = -150;}
+            
+            // toggle claw upwards for scoring
+            else if(Controller.get_digital(CLAWUP)) {wrist_position = 150;}
 
-            // toggle claw downwards
-            if(Controller.get_digital(CLAWDOWN)) {down = true;}
+            else {wrist_position = 0;}
 
-            else if(Controller.get_digital(CLAWUP)) {down = false;}
-
-            set_lift_state(dr4b_speed, claw_speed, down); 
+            set_lift_state(dr4b_speed, claw_state, wrist_position); 
             
             // print all temps to brain screen
-            console.printf("Lift:\n");
-            console.printf(
-                "dr4b1: %.0lf, dr4b2: %.0lf, claw: %.0lf",
-                dr4b_motor1.get_temperature(), dr4b_motor2.get_temperature(), claw_motor.get_temperature()
-            );
+            // console.printf("Lift:\n");
+            // console.printf(
+            //     "dr4b1: %.0lf, dr4b2: %.0lf, claw: %.0lf, wrist: %.0lf",
+            //     dr4b_motor1.get_temperature(), dr4b_motor2.get_temperature(), 
+            //     claw_motor.get_temperature(), wrist_motor.get_temperature()
+            // );
         }
-
 }

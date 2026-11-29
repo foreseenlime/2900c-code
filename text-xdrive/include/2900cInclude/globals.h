@@ -7,17 +7,21 @@
         #define LEFTBACK 2
 
         #define RIGHTFRONT -3
-        #define RIGHTBACK -4
+        #define RIGHTBACK -5
 
     // dr4b ports
-        #define LIFTLEFT -20
-        #define LIFTRIGHT 19
-        #define LIFTENCODERTOP "G"
-        #define LIFTENCODERBOTTOM "H"
+        #define LIFTLEFT 19
+        #define LIFTRIGHT -18
+        #define LIFTENCODERTOP 'G'
+        #define LIFTENCODERBOTTOM 'H'
 
     // claw ports
         #define CLAW_MOTOR 11
-        #define CLAW_PISTON 'A'
+        #define WRIST_MOTOR 12
+
+    // toggle port
+        #define TOGGLE 'A'
+        #define CLAW_PISTON 'B'
 
 // odom:
 
@@ -27,14 +31,27 @@
         #define VERTICAL 8
 
     // rotation sensor offsets (unit in inches)
-        #define HORIZONTAL_OFFSET 0
-        #define VERTICAL_OFFSET 0
+        #define HORIZONTAL_OFFSET 1.496
+        #define VERTICAL_OFFSET 4.6
 
     // drivetrain (unit in inches)
         // #define TRACKWIDTH 18 // needs measuring
         // #define WHEELBASE 18 // needs measuring
-        #define CIRCUMFERENCE 4
-        #define TRACKER_CIRCUMFERENCE 2
+        #define BASEWIDTH 17.5
+        #define BASELENGTH 17.5
+        #define BASE_DIAM 4
+        #define TRACKER_DIAM 2
+
+    // pid
+        // movement
+            #define KP 80
+            #define KI 0.0
+            #define KD 950
+            #define MAX_INTEGRAL 0.0
+
+        // turning
+            #define KP_TURN 120
+            #define KD_TURN 0.0        
 
 // controls:
 
@@ -54,8 +71,8 @@
         #define LIFTUP DIGITAL_R2
 
     // claw
-        #define CLAWCLOSE DIGITAL_L1
-        #define CLAWOPEN DIGITAL_L2
+        #define CLAWCLOSE DIGITAL_L2
+        #define CLAWOPEN DIGITAL_L1
 
         #define CLAWDOWN DIGITAL_DOWN
         #define CLAWUP DIGITAL_RIGHT

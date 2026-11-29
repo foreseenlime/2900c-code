@@ -11,17 +11,46 @@ subsystems::Drivetrain drivetrain(
 	VERTICAL
 );
 
+// pid class
+PID pid(
+	KP, KI, KD,
+	KP_TURN, KD_TURN,
+	MAX_INTEGRAL
+);
+
+// // instantiate odom, chassis, gainschedular, obstaclemanager
+// hololib::ChassisConfig chassis_config = {
+// 	.drivetrainWidth = BASEWIDTH, .drivetrainLength = BASELENGTH,
+// 	.wheelDiameter = BASE_CIRCUM, .gearRatio = 1};
+// hololib::EncoderEKFOdometry odom(
+// 	drivetrain.left_front, drivetrain.right_front, // front motors
+// 	drivetrain.left_back, drivetrain.right_back, // back motors
+// 	drivetrain.imu, chassis_config // imu and config
+// );
+// hololib::Chassis chassis(
+// 	drivetrain.left_front, drivetrain.right_front, // front motors
+// 	drivetrain.left_back, drivetrain.right_back, // back motors
+// 	drivetrain.imu, odom // imu and odom
+// );
+// hololib::GainScheduler x_sched = hololib::GainScheduler();
+// hololib::GainScheduler y_sched = hololib::GainScheduler();
+// hololib::GainScheduler theta_sched = hololib::GainScheduler();
+// hololib::ObstacleManager obstacles = hololib::ObstacleManager();
+
 // constructing dr4b
 subsystems::Lift lift(
 	LIFTLEFT,
 	LIFTRIGHT,
-	CLAW_MOTOR,
-	CLAW_PISTON
+	LIFTENCODERTOP,
+	LIFTENCODERBOTTOM,
+	CLAW_PISTON,
+	WRIST_MOTOR
 );
 
-rd::Selector selector({
-	{"Toggle only", autons::toggle_only}
-});
+// toggle solanoid
+pros::adi::Pneumatics toggle(TOGGLE, true);
+
+// rd::Selector selector({});
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -30,7 +59,12 @@ rd::Selector selector({
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	lift.set_lift_state(0, 0, true);
+	drivetrain.imu.reset();
+	pros::delay(2000);
+	lift.set_lift_state(0, 0, 0);
+	toggle.set_value(true);
+	// odom task needs starting here so its ready for autons
+	pros::Task odometry(Odom::run_odometry);
 }
 
 /**
@@ -63,7 +97,10 @@ void competition_initialize() {}
  * from where it left off.
  */
 void autonomous() {
-	autons::toggle_only();
+	toggle.set_value(false);
+	pros::delay(500); // delay so toggles will fully deploy
+
+	autons::right_toggle_preload();
 }
 
 /**
@@ -81,10 +118,10 @@ void autonomous() {
  */
 void opcontrol() {
 	Controller.clear();
+	toggle.set_value(false);
+	
 
 	while (true) {
-		console.clear();
-
 		// get charge and print to controller
 		double charge = pros::battery::get_capacity();
 		Controller.print(0, 0, "Charge: %.0lf%%", charge);
