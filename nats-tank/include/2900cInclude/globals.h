@@ -39,7 +39,7 @@
         #define DRIVE_DIAM lemlib::Omniwheel::OLD_325
         #define TRACKER_DIAM lemlib::Omniwheel::NEW_2
         #define DRIVE_RPM 360
-        #define HORIZONTAL_DRIFT 2
+        #define HORIZONTAL_DRIFT 8
 
 // controls:
 
@@ -60,7 +60,7 @@
 // im just dumping all the pid constants here just so they are in one place
 // pid:
 
-    // linear
+    // linear  
         #define LIN_KP 0
         #define LIN_KI 0
         #define LIN_KD 0
@@ -73,7 +73,7 @@
         #define LIN_LARGE_ERROR 0
         #define LIN_LARGE_TIMEOUT 0
 
-        #define LIN_SLEW 0 // slew = max acceleration (idk unit)
+        #define LIN_SLEW 0 // need tuning for tipping
 
     // angular
         #define ANG_KP 0
@@ -88,4 +88,4 @@
         #define ANG_LARGE_ERROR 0
         #define ANG_LARGE_TIMEOUT 0
 
-        #define ANG_SLEW 0 // slew = max acceleration (idk unit)
+        #define ANG_SLEW 0 // we dont give a shit about this

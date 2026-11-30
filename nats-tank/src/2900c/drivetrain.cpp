@@ -46,18 +46,18 @@ namespace subsystems {
 // lemlib chassis setup
 
 // drivetrain
-lemlib::Drivetrain auton_drivetrain (
-    &drivetrain.get_left_motors(), &drivetrain.get_right_motors(),
+lemlib::Drivetrain auton_drivetrain(
+    &drivetrain.left_motors, &drivetrain.right_motors,
     TRACKWIDTH, DRIVE_DIAM, DRIVE_RPM, HORIZONTAL_DRIFT
 );
 
 // tracking wheels
 lemlib::TrackingWheel horizontal_tracker(
-    &drivetrain.get_horizontal(),
+    &drivetrain.horizontal,
     TRACKER_DIAM, HORIZONTAL_OFFSET
 );
 lemlib::TrackingWheel vertical_tracker(
-    &drivetrain.get_vertical(),
+    &drivetrain.vertical,
     TRACKER_DIAM, VERTICAL_OFFSET
 );
 
@@ -65,7 +65,7 @@ lemlib::TrackingWheel vertical_tracker(
 lemlib::OdomSensors sensors(
     &vertical_tracker, nullptr,
     &horizontal_tracker, nullptr,
-    &drivetrain.get_imu()
+    &drivetrain.imu
 );
 
 // pid settings

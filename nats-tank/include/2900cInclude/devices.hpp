@@ -3,3 +3,6 @@
 
 // controller
     extern pros::Controller Controller;
+
+// controller
+    extern rd::Console Console;

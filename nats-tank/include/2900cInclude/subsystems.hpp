@@ -22,17 +22,6 @@ namespace subsystems {
             void drive_functions();
             void set_drive_state(double left_voltage, double right_voltage);
             void set_brake_mode(pros::motor_brake_mode_e brake_mode);
-
-            // motor group getters for lemlib
-            pros::MotorGroup& get_left_motors() {return left_motors;}
-            pros::MotorGroup& get_right_motors() {return right_motors;}
-
-            // tracking wheel getters for lemlib
-            pros::Rotation& get_horizontal() {return horizontal;}
-            pros::Rotation& get_vertical() {return vertical;}
-
-            // imu getter for lemlib
-            pros::Imu& get_imu() {return imu;}
     };
 
     class Lift {

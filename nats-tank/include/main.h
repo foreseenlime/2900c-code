@@ -41,15 +41,17 @@
  */
 //#include "okapi/api.hpp"
 
-#include "2900cInclude/globals.h"
 #include "lemlib/api.hpp"
+#include "robodash/api.h"
+
+#include "2900cInclude/globals.h"
 #include "2900cInclude/devices.hpp"
 #include "2900cInclude/util.hpp"
 #include "2900cInclude/subsystems.hpp"
 
 // extern defs so can be used elsewhere
 extern subsystems::Drivetrain drivetrain;
-extern lemlib::Chassis chassis;
+extern lemlib::Chassis auton_chassis;
 extern subsystems::Lift lift;
 
 /**

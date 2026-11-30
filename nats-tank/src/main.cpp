@@ -23,7 +23,15 @@ subsystems::Lift lift(
  * All other competition modes are blocked by initialize; it is recommended
  * to keep execution time for this mode under a few seconds.
  */
-void initialize() {}
+void initialize() {
+	// calibrate imu and wait
+	drivetrain.imu.reset();
+	while(drivetrain.imu.is_calibrating()){pros::delay(10);}
+
+	// calibrate chassis
+	auton_chassis.calibrate(false);
+	auton_chassis.setPose(0, 0, 0);
+}
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -70,11 +78,27 @@ void autonomous() {}
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-	while (true) {
-		drivetrain.drive_functions();
+	Controller.clear();
 
+	while (true) {
+		Console.clear();
+		// get charge and print to controller
+		double charge = pros::battery::get_capacity();
+		Controller.print(0, 0, "Charge: %.0lf%%", charge);
+		Controller.clear();
+		pros::delay(20);
+
+		// drive control functions
+		drivetrain.drive_functions();
 		lift.lift_functions();
 
-		pros::delay(20);
+		Console.printf(
+			"X: %f\nY: %f\nTheta: %f",
+			auton_chassis.getPose().x,
+			auton_chassis.getPose().y,
+			auton_chassis.getPose().theta
+		);
+
+		pros::delay(20); // dont remove
 	}
 }
