@@ -9,12 +9,8 @@ subsystems::Drivetrain drivetrain(
 
 // constructing dr4b
 subsystems::Lift lift(
-	LIFTLEFT,
-	LIFTRIGHT,
-	LIFTENCODERTOP,
-	LIFTENCODERBOTTOM,
-	CLAW_PISTON,
-	WRIST_MOTOR
+	LIFT_1_PORT, LIFT_2_PORT,
+	CLAW_PISTON
 );
 
 /**
@@ -90,14 +86,14 @@ void opcontrol() {
 
 		// drive control functions
 		drivetrain.drive_functions();
-		lift.lift_functions();
+		lift.driver_functions();
 
-		Console.printf(
-			"X: %f\nY: %f\nTheta: %f",
-			auton_chassis.getPose().x,
-			auton_chassis.getPose().y,
-			auton_chassis.getPose().theta
-		);
+		// Console.printf(
+		// 	"X: %f\nY: %f\nTheta: %f",
+		// 	auton_chassis.getPose().x,
+		// 	auton_chassis.getPose().y,
+		// 	auton_chassis.getPose().theta
+		// );
 
 		pros::delay(20); // dont remove
 	}

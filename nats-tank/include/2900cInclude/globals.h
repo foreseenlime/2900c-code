@@ -1,4 +1,5 @@
 #pragma once
+#include "main.h"
 
 // ports:
 
@@ -10,8 +11,8 @@
         #define RIGHT_2_PORT 5
 
     // dr4b ports
-        #define LIFTLEFT 19
-        #define LIFTRIGHT -18
+        #define LIFT_1_PORT 19
+        #define LIFT_2_PORT -18
         #define LIFTENCODERTOP 'G'
         #define LIFTENCODERBOTTOM 'H'
 
@@ -44,18 +45,18 @@
 // controls:
 
     // drive
-        #define ANALOG_SCALE 1
+        #define ANALOG_SCALE 0.75
+
 
     // dr4b
-        #define LIFTDOWN DIGITAL_R1
-        #define LIFTUP DIGITAL_R2
+        #define LIFT_DOWN DIGITAL_R1
+        #define LIFT_UP DIGITAL_R2
+
+        #define DRIVEHOLD DIGITAL_Y
+        #define DRIVECOAST DIGITAL_B
 
     // claw
-        #define CLAWCLOSE DIGITAL_L2
-        #define CLAWOPEN DIGITAL_L1
-
-        #define CLAWDOWN DIGITAL_DOWN
-        #define CLAWUP DIGITAL_RIGHT
+        #define CLAW_TOGGLE DIGITAL_L1
 
 // im just dumping all the pid constants here just so they are in one place
 // pid:

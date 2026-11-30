@@ -18,8 +18,7 @@ namespace subsystems {
     horizontal(pros::Rotation(horizontal_port)),
     vertical(pros::Rotation(vertical_port))
     {
-        horizontal.reset_position();
-        vertical.reset_position();
+        set_brake_mode(MOTOR_BRAKE_COAST);
     }
 
     void Drivetrain::drive_functions() {
@@ -35,11 +34,24 @@ namespace subsystems {
         right_power = analog_to_volt(right_power);
 
         set_drive_state(left_power, right_power);
+
+        // brake modes
+        if(Controller.get_digital_new_press(DRIVEHOLD)) {set_brake_mode(MOTOR_BRAKE_HOLD);}
+        if(Controller.get_digital_new_press(DRIVECOAST)) {set_brake_mode(MOTOR_BRAKE_COAST);}
     }
 
     void Drivetrain::set_drive_state(double left_voltage, double right_voltage) {
         left_motors.move_voltage(floor(left_voltage));
         right_motors.move_voltage(floor(right_voltage));
+
+        // brake motors — ideal for koth
+        if(left_voltage == 0) {left_motors.brake();}
+        if(right_voltage == 0) {right_motors.brake();}
+    }
+
+    void Drivetrain::set_brake_mode(pros::motor_brake_mode_e brake_mode) {
+        left_motors.set_brake_mode_all(brake_mode);
+        right_motors.set_brake_mode_all(brake_mode);
     }
 }
 
