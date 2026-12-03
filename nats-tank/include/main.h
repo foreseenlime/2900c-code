@@ -48,7 +48,7 @@
 #include "2900cInclude/devices.hpp"
 #include "2900cInclude/util.hpp"
 #include "2900cInclude/subsystems.hpp"
-#include "autons.hpp"
+#include "2900cInclude/autons.hpp"
 
 // extern defs so can be used elsewhere
 extern subsystems::Drivetrain drivetrain;

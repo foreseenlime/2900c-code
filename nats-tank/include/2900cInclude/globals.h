@@ -47,13 +47,14 @@
     // drive
         #define ANALOG_SCALE 0.75
 
-
-    // dr4b
-        #define LIFT_DOWN DIGITAL_R1
-        #define LIFT_UP DIGITAL_R2
-
         #define DRIVEHOLD DIGITAL_Y
         #define DRIVECOAST DIGITAL_B
+
+    // dr4b
+        #define LIFT_DOWN DIGITAL_R2
+        #define LIFT_UP DIGITAL_R1
+
+        #define LIFT_SCHEME DIGITAL_DOWN
 
     // claw
         #define CLAW_TOGGLE DIGITAL_L1
@@ -90,3 +91,19 @@
         #define ANG_LARGE_TIMEOUT 0
 
         #define ANG_SLEW 0 // we dont give a shit about this
+
+    // lift
+        #define LIFT_KP 0
+        #define LIFT_KI 0
+        #define LIFT_KD 0
+
+        #define LIFT_MAX_INT 0 // clarification: max integral
+        #define LIFT_TIMEOUT 0 // ms
+
+        // preset heights
+            #define LIFT_L0 0
+            #define LIFT_L1 0
+            #define LIFT_L2 0 // its probably better to have each 
+            #define LIFT_L3 0 // height dependent on the previous one since 
+            #define LIFT_L4 0 // they will presumably be consistent spacing between
+            #define LIFT_L5 0 // but idk thatll need testing once everything is on

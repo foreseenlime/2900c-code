@@ -27,6 +27,9 @@ void initialize() {
 	// calibrate chassis
 	auton_chassis.calibrate(false);
 	auton_chassis.setPose(0, 0, 0);
+
+	Controller.clear();
+	Console.focus();
 }
 
 /**
@@ -77,7 +80,7 @@ void opcontrol() {
 	Controller.clear();
 
 	while (true) {
-		Console.clear();
+
 		// get charge and print to controller
 		double charge = pros::battery::get_capacity();
 		Controller.print(0, 0, "Charge: %.0lf%%", charge);

@@ -5,12 +5,10 @@ namespace subsystems {
 
     class Drivetrain {
         public:
-            pros::MotorGroup left_motors;
-            pros::MotorGroup right_motors;
+            pros::MotorGroup left_motors, right_motors;
 
             pros::Imu imu;
-            pros::Rotation horizontal;
-            pros::Rotation vertical;
+            pros::Rotation horizontal, vertical;
 
             Drivetrain(
                 std::int8_t left_1_port, std::int8_t left_2_port,
@@ -27,12 +25,23 @@ namespace subsystems {
     class Lift {
 
         private:
+            pros::Motor lift_1, lift_2;
+            double lift_voltage, lift_height;
+            double lift_error, lift_prev_error, lift_integral, lift_derivative;
+            bool manual_control;
+            int target_level = 0;
+            // height presets defined here cause im a chud idk
+            std::unordered_map<int, double> height_presets = {
+                {0, 0.0},
+                {1, -565.0},
+                {2, -955.0},
+                {3, -1285.0}
+            };
+
             pros::adi::Pneumatics claw_piston;
             bool claw_state;
 
-            pros::Motor lift_1;
-            pros::Motor lift_2;
-            double lift_voltage;
+            int count;
 
         public:
             // constructor

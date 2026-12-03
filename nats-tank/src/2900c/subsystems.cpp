@@ -19,43 +19,80 @@ namespace subsystems {
         {
             lift_1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
             lift_2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-
             lift_1.tare_position();
             lift_2.tare_position();
+            manual_control = true;
 
             claw_piston.set_value(false);
         }
 
         void Lift::driver_functions() {
-            // move dr4b up
-            if(Controller.get_digital(LIFT_DOWN)) {lift_voltage = -12000;}
+            // get height from average of both motors
+            lift_height = (lift_1.get_position() + lift_1.get_position()) / 2;
+            // print lift encoder values for finding height presets
+            count += 1;
+            if(count >= 10) {
+                Console.clear();
+                Console.printf("Lift: %lf", lift_height);
+                count = 0;
+            }
 
-            // move dr4b down
-            else if(Controller.get_digital(LIFT_UP)) {lift_voltage = 12000;}
+            // manual control scheme
+            if(manual_control == true) {
+                // move lift down only if position is below 0
+                if(
+                    Controller.get_digital(LIFT_DOWN) &&
+                    lift_height <= 0
+                ) {lift_voltage = 9000;}
 
-            // stop lift
-            else {lift_voltage = 0;}
+                // move lift up
+                else if(Controller.get_digital(LIFT_UP)) {lift_voltage = -9000;}
+
+                // stop lift
+                else {lift_voltage = 0;}
+            }
+
+            // preset heights control scheme (uses pid wow)
+            else {
+                // update target height
+                // down
+                if(
+                    Controller.get_digital_new_press(LIFT_DOWN) &&
+                    lift_height <= 0
+                ) {target_level -= 1;}
+                // up
+                else if(Controller.get_digital_new_press(LIFT_UP)) {
+                    target_level += 1;
+                }
+
+                // get error from dictionary
+                lift_error = height_presets.at(target_level) - lift_height;
+
+                // get integral
+                lift_integral += lift_error;
+                // george gillards paper says that the following line
+                // might not be good for (for example,) an arm lifting a weight
+                // so its commented out
+                // if(lift_error <= 0) {lift_integral = 0;}
+                if(lift_integral > LIFT_MAX_INT) {lift_integral = LIFT_MAX_INT;}
+
+                // get derivative
+                lift_derivative = lift_error - lift_prev_error;
+                lift_prev_error = lift_error;
+
+                // set voltage
+                lift_voltage = lift_error*LIFT_KP + lift_integral*LIFT_KI + lift_derivative*LIFT_KD;
+            }
+
 
             // ---------claw functions------------------------------------------------------
             // close claw
             if(Controller.get_digital(CLAW_TOGGLE)) {claw_state = !claw_state;}
 
-            set_lift_state(lift_voltage, claw_state); 
+            set_lift_state(lift_voltage, claw_state);
 
-            // for finding ideal motor units
-            Console.printf(
-                "Lift1: %.2lf\nLift2: %.2lf",
-                lift_1.get_position(),
-                lift_2.get_position()
-            );
-
-            // print all temps to brain screen
-            // Console.printf("Lift:\n");
-            // Console.printf(
-            //     "dr4b1: %.0lf, dr4b2: %.0lf, claw: %.0lf, wrist: %.0lf",
-            //     lift_1.get_temperature(), lift_2.get_temperature(), 
-            //     claw_motor.get_temperature(), wrist_motor.get_temperature()
-            // );
+            // change lift control scheme
+            if(Controller.get_digital_new_press(LIFT_SCHEME)) {manual_control = !manual_control;}
         }
 
         void Lift::set_lift_state(double lift_voltage, bool claw_state) {
