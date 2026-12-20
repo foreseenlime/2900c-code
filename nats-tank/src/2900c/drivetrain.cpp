@@ -24,11 +24,18 @@ namespace subsystems {
     void Drivetrain::drive_functions() {
         double left_power = Controller.get_analog(ANALOG_LEFT_Y);
         double right_power = Controller.get_analog(ANALOG_RIGHT_Y);
+        double right_arcade_power = Controller.get_analog(ANALOG_RIGHT_X);
 
         // scale power
         left_power = scale_power(left_power, 127, ANALOG_SCALE);
         right_power = scale_power(right_power, 127, ANALOG_SCALE);
+        right_arcade_power = scale_power(right_arcade_power, 127, ANALOG_SCALE);
 
+        // if arcade drive (clamping caused alister did too lmao)
+        if(!tank_drive) {
+            left_power = std::clamp((left_power + right_arcade_power), -127.0, 127.0);
+            right_power = std::clamp((left_power - right_arcade_power), -127.0, 127.0);
+        }
         // convert to voltage
         left_power = analog_to_volt(left_power);
         right_power = analog_to_volt(right_power);
@@ -38,9 +45,16 @@ namespace subsystems {
         // brake modes
         if(Controller.get_digital_new_press(DRIVEHOLD)) {set_brake_mode(MOTOR_BRAKE_HOLD);}
         if(Controller.get_digital_new_press(DRIVECOAST)) {set_brake_mode(MOTOR_BRAKE_COAST);}
+
+        // change control scheme
+        if(Controller.get_digital_new_press(TOGGLETANK)) {tank_drive = !tank_drive;}
     }
 
     void Drivetrain::set_drive_state(double left_voltage, double right_voltage) {
+        // clamp values just in case
+        left_voltage = std::clamp(left_voltage, -12000.0, 12000.0);
+        right_voltage = std::clamp(right_voltage, -12000.0, 12000.0);
+
         left_motors.move_voltage(floor(left_voltage));
         right_motors.move_voltage(floor(right_voltage));
 

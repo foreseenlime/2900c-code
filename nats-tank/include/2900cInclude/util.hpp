@@ -43,3 +43,6 @@ double deg_to_dist(double deg, double diameter);
 struct Pose {
     double x, y, heading;
 };
+
+// odom printing function for thread
+void print_odom();

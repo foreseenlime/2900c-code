@@ -6,6 +6,7 @@ namespace subsystems {
     class Drivetrain {
         public:
             pros::MotorGroup left_motors, right_motors;
+            bool tank_drive = true;
 
             pros::Imu imu;
             pros::Rotation horizontal, vertical;
@@ -26,16 +27,16 @@ namespace subsystems {
 
         private:
             pros::Motor lift_1, lift_2;
-            double lift_voltage, lift_height;
+            double lift_voltage, target_height, time_finished;
             double lift_error, lift_prev_error, lift_integral, lift_derivative;
-            bool manual_control;
+            bool manual_control, is_using_pid = false;
             int target_level = 0;
             // height presets defined here cause im a chud idk
             std::unordered_map<int, double> height_presets = {
-                {0, 0.0},
-                {1, -565.0},
-                {2, -955.0},
-                {3, -1285.0}
+                {0, LIFT_L0},
+                {1, LIFT_L1},
+                {2, LIFT_L2},
+                {3, LIFT_L3}
             };
 
             pros::adi::Pneumatics claw_piston;
@@ -59,5 +60,25 @@ namespace subsystems {
              * @param claw_state State of claw piston (true/false)
              */
             void set_lift_state(double lift_voltage, bool claw_state);
+            void set_lift_height(int _target_level, double timeout);
+            void lift_task();
+            double calculate_pid(double target);
+            double get_lift_height();
+    };
+
+    class Toggle {
+
+        private:
+            pros::Motor toggle_1, toggle_2;
+            double toggle_voltage;
+
+        public:
+            Toggle(
+                std::int8_t toggle_1_port,
+                std::int8_t toggle_2_port
+            );
+
+            void driver_functions();
+            void set_toggle_state();
     };
 }

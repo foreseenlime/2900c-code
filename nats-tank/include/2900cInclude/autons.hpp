@@ -2,5 +2,6 @@
 #include "main.h"
 
 namespace autons {
-    // auton routines go here
+    void driverside_midyellows();
+    void liftpid_test();
 }

@@ -32,7 +32,7 @@
         #define VERTICAL_PORT -8
 
     // offsets (in inches)
-        #define HORIZONTAL_OFFSET -2.756
+        #define HORIZONTAL_OFFSET -0.82677
         #define VERTICAL_OFFSET 0
 
     // drivetrain constants
@@ -46,9 +46,12 @@
 
     // drive
         #define ANALOG_SCALE 0.75
+        #define DEADZONE 7
 
         #define DRIVEHOLD DIGITAL_Y
         #define DRIVECOAST DIGITAL_B
+
+        #define TOGGLETANK DIGITAL_X
 
     // dr4b
         #define LIFT_DOWN DIGITAL_R2
@@ -62,48 +65,48 @@
 // im just dumping all the pid constants here just so they are in one place
 // pid:
 
-    // linear  
-        #define LIN_KP 0
+    // linear
+        #define LIN_KP 30
         #define LIN_KI 0
-        #define LIN_KD 0
+        #define LIN_KD 160
 
-        #define LIN_ANTI_WINDUP 0
+        #define LIN_ANTI_WINDUP 3
 
-        #define LIN_SMALL_ERROR 0
-        #define LIN_SMALL_TIMEOUT 0
+        #define LIN_SMALL_ERROR 1
+        #define LIN_SMALL_TIMEOUT 100
 
-        #define LIN_LARGE_ERROR 0
-        #define LIN_LARGE_TIMEOUT 0
+        #define LIN_LARGE_ERROR 3
+        #define LIN_LARGE_TIMEOUT 500
 
-        #define LIN_SLEW 0 // need tuning for tipping
+        #define LIN_SLEW 20 // maybe need tuning
 
     // angular
-        #define ANG_KP 0
+        #define ANG_KP 8
         #define ANG_KI 0
-        #define ANG_KD 0
+        #define ANG_KD 60
 
-        #define ANG_ANTI_WINDUP 0
+        #define ANG_ANTI_WINDUP 3
 
-        #define ANG_SMALL_ERROR 0
-        #define ANG_SMALL_TIMEOUT 0
+        #define ANG_SMALL_ERROR 1
+        #define ANG_SMALL_TIMEOUT 100
 
-        #define ANG_LARGE_ERROR 0
-        #define ANG_LARGE_TIMEOUT 0
+        #define ANG_LARGE_ERROR 3
+        #define ANG_LARGE_TIMEOUT 500
 
         #define ANG_SLEW 0 // we dont give a shit about this
 
     // lift
-        #define LIFT_KP 0
+        #define LIFT_KP 2
         #define LIFT_KI 0
-        #define LIFT_KD 0
+        #define LIFT_KD 5
 
         #define LIFT_MAX_INT 0 // clarification: max integral
-        #define LIFT_TIMEOUT 0 // ms
+        #define LIFT_DEADZONE 25.0
 
         // preset heights
-            #define LIFT_L0 0
-            #define LIFT_L1 0
-            #define LIFT_L2 0 // its probably better to have each 
-            #define LIFT_L3 0 // height dependent on the previous one since 
+            #define LIFT_L0 0.0
+            #define LIFT_L1 565.0
+            #define LIFT_L2 955.0 // its probably better to have each 
+            #define LIFT_L3 1285.0 // height dependent on the previous one since 
             #define LIFT_L4 0 // they will presumably be consistent spacing between
             #define LIFT_L5 0 // but idk thatll need testing once everything is on

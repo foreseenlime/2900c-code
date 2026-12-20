@@ -26,10 +26,16 @@ void initialize() {
 
 	// calibrate chassis
 	auton_chassis.calibrate(false);
-	auton_chassis.setPose(0, 0, 0);
 
 	Controller.clear();
 	Console.focus();
+
+	// odom & lift encoder printing thread
+	pros::Task printpos(print_odom);
+
+	// lift control thread for auton and maybe opcontrol
+	// using a lambda since lift_task is a member function and tasks doesnt like that
+	pros::Task lift_task([] {lift.lift_task();});
 }
 
 /**
@@ -61,7 +67,9 @@ void competition_initialize() {}
  * will be stopped. Re-enabling the robot will restart the task, not re-start it
  * from where it left off.
  */
-void autonomous() {}
+void autonomous() {
+	autons::driverside_midyellows();
+}
 
 /**
  * Runs the operator control code. This function will be started in its own task
@@ -80,13 +88,6 @@ void opcontrol() {
 	Controller.clear();
 
 	while (true) {
-
-		// get charge and print to controller
-		double charge = pros::battery::get_capacity();
-		Controller.print(0, 0, "Charge: %.0lf%%", charge);
-		Controller.clear();
-		pros::delay(20);
-
 		// drive control functions
 		drivetrain.drive_functions();
 		lift.driver_functions();
@@ -97,6 +98,17 @@ void opcontrol() {
 		// 	auton_chassis.getPose().y,
 		// 	auton_chassis.getPose().theta
 		// );
+
+		// arcade controls for tori
+		// get joystick positions
+        int leftY = Controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+        int rightX = Controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+        // move the chassis with arcade controls
+        auton_chassis.arcade(leftY, // throttle
+                       rightX, // steer
+                       false, // enable drive curves
+                       0.75 // slightly prioritize steering
+        );
 
 		pros::delay(20); // dont remove
 	}

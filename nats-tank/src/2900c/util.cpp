@@ -28,3 +28,18 @@ double get_deg(double rad) {
 double deg_to_dist(double deg, double diameter) {
     return (deg / 360) * (diameter * M_PI);
 }
+
+// thread for printing position
+void print_odom() {
+    while(true) {
+        Console.clear();
+        Console.printf(
+            "X: %.2f\nY: %.2f\nTheta: %.2f\nLift: %.0lf",
+            auton_chassis.getPose().x,
+            auton_chassis.getPose().y,
+            auton_chassis.getPose().theta,
+            lift.get_lift_height()
+        );
+        pros::delay(100);
+    }
+}
