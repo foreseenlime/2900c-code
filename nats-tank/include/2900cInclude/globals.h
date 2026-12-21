@@ -96,12 +96,12 @@
         #define ANG_SLEW 0 // we dont give a shit about this
 
     // lift
-        #define LIFT_KP 2
+        #define LIFT_KP 50
         #define LIFT_KI 0
-        #define LIFT_KD 5
+        #define LIFT_KD 0
 
         #define LIFT_MAX_INT 0 // clarification: max integral
-        #define LIFT_DEADZONE 25.0
+        #define LIFT_DEADZONE 10.0
 
         // preset heights
             #define LIFT_L0 0.0

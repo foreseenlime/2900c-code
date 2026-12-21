@@ -99,17 +99,6 @@ void opcontrol() {
 		// 	auton_chassis.getPose().theta
 		// );
 
-		// arcade controls for tori
-		// get joystick positions
-        int leftY = Controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-        int rightX = Controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
-        // move the chassis with arcade controls
-        auton_chassis.arcade(leftY, // throttle
-                       rightX, // steer
-                       false, // enable drive curves
-                       0.75 // slightly prioritize steering
-        );
-
 		pros::delay(20); // dont remove
 	}
 }

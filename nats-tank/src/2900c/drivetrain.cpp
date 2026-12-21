@@ -32,7 +32,7 @@ namespace subsystems {
         right_arcade_power = scale_power(right_arcade_power, 127, ANALOG_SCALE);
 
         // if arcade drive (clamping caused alister did too lmao)
-        if(!tank_drive) {
+        if(tank_drive == false) {
             left_power = std::clamp((left_power + right_arcade_power), -127.0, 127.0);
             right_power = std::clamp((left_power - right_arcade_power), -127.0, 127.0);
         }

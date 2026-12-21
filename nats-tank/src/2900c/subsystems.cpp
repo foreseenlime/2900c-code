@@ -74,11 +74,13 @@ namespace subsystems {
         }
 
         void Lift::set_lift_height(int target_level, double timeout) {
-            // reset previous error
+            // reset some pid values
             lift_prev_error = 0;
+            lift_integral = 0;
 
             // set target and timeout
-            target_height = height_presets.at(target_level);
+            target_height = target_level; // as opposed to using the map, this is probably
+                                            // better for the sake of options in auton
             time_finished = pros::millis() + timeout;
 
             // enable pid and set target level
@@ -97,7 +99,10 @@ namespace subsystems {
             // might not be good for (for example,) an arm lifting a weight
             // so its commented out
             // if(lift_error <= 0) {lift_integral = 0;}
-            //if(lift_integral > LIFT_MAX_INT) {lift_integral = LIFT_MAX_INT;}
+
+            // limit integral in both directions
+            if(lift_integral > LIFT_MAX_INT) {lift_integral = LIFT_MAX_INT;}
+            if(lift_integral < -LIFT_MAX_INT) {lift_integral = -LIFT_MAX_INT;}
 
             // get derivative
             lift_derivative = lift_error - lift_prev_error;
@@ -111,21 +116,22 @@ namespace subsystems {
             while(true) {
                 // only run pid if needed
                 if(is_using_pid) {
-                    lift_voltage = calculate_pid(target_height);
-                    set_lift_state(lift_voltage, claw_state);
-
                     // exit pid if timeout or setpoint is reached
                     if(
                         time_finished < pros::millis() ||
                         std::abs(target_height - get_lift_height()) <= LIFT_DEADZONE
-                    ) {is_using_pid = false;}
+                    ) {
+                        is_using_pid = false;
+                        set_lift_state(0, claw_state);
+                        continue;
+                    }
+
+                    lift_voltage = calculate_pid(target_height);
+                    set_lift_state(lift_voltage, claw_state);
                 }
-                else {set_lift_state(0, claw_state);}
                 pros::delay(10);
             }
         }
-
-        
 
         void Lift::set_lift_state(double lift_voltage, bool claw_state) {
             lift_voltage = std::clamp(lift_voltage, -12000.0, 12000.0);
